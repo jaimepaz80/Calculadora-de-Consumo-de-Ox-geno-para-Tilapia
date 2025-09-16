@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Consumo de O₂ para Tilapia</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 0;
+        }
+        .author-info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .author-info h2 {
+            margin: 5px 0;
+            font-size: 1.2rem;
+            font-weight: normal;
+        }
+        .author-info a {
+            color: #25D366; /* Color de WhatsApp */
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .author-info a:hover {
+            text-decoration: underline;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 8px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #resultado {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e9f5ff;
+            border-left: 5px solid #007bff;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+        }
+        .explanation {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        h3 {
+            color: #0056b3;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Calculadora de Consumo de Oxígeno para Tilapia</h1>
+    <div class="author-info">
+        <h2>Autor: Jaime Ulises Paz Lopez</h2>
+        <a href="https://wa.me/584121043327" target="_blank">Contactar por WhatsApp</a>
+    </div>
+
+    <div class="container">
+        <div class="input-group">
+            <label for="peso">Peso Promedio por Tilapia (gramos):</label>
+            <input type="number" id="peso" placeholder="Ej: 5.5">
+        </div>
+        <div class="input-group">
+            <label for="cantidad">Cantidad Total de Tilapias:</label>
+            <input type="number" id="cantidad" placeholder="Ej: 1266">
+        </div>
+        <div class="input-group">
+            <label for="temperatura">Temperatura del Agua (°C):</label>
+            <input type="number" id="temperatura" placeholder="Ej: 28">
+        </div>
+        <button onclick="calcularConsumo()">Calcular Oxígeno</button>
+        <div id="resultado" style="display: none;"></div>
+    </div>
+
+    <div class="explanation">
+        <h3>Fundamento del Cálculo</h3>
+        <p>Esta herramienta utiliza el modelo matemático del estudio de <strong>Patti, J. et al. (2011)</strong> para la tilapia roja Florida <i>(Oreochromis sp.)</i>. Se han realizado los siguientes pasos:</p>
+        <ol>
+            <li><strong>Tasa Metabólica Base:</strong> Se calcula el consumo de un solo pez a 29.3 °C con la fórmula: <br><code>Consumo (mL O₂/h) = 0.4909 * Peso(g) ^ 0.781</code>.</li>
+            <li><strong>Ajuste por Temperatura (Q₁₀):</strong> Se ajusta el consumo a la temperatura que ingresaste usando el Coeficiente de Temperatura Q₁₀, un estándar en biología. Se asume un Q₁₀ de 2.0 (el metabolismo se duplica cada 10 °C).</li>
+            <li><strong>Cálculo Total y Conversión:</strong> El resultado ajustado se multiplica por la cantidad de peces y se convierte de mililitros (mL) a kilogramos (kg), usando la densidad del oxígeno (≈1.429 g/L).</li>
+        </ol>
+        <p><strong>Importante:</strong> El modelo original se validó con peces de <strong>0.97 a 8.14 gramos</strong> en <strong>agua de mar (38 ups)</strong>. Los resultados para peces más grandes o en agua dulce son una extrapolación y deben ser tomados como una estimación de referencia.</p>
+    </div>
+
+    <script>
+        function calcularConsumo() {
+            // 1. OBTENER LOS DATOS DEL USUARIO
+            const peso = parseFloat(document.getElementById('peso').value);
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+            const temperatura = parseFloat(document.getElementById('temperatura').value);
+            const resultadoDiv = document.getElementById('resultado');
+
+            // 2. VALIDAR LOS DATOS DE ENTRADA
+            if (isNaN(peso) || isNaN(cantidad) || isNaN(temperatura) || peso <= 0 || cantidad <= 0) {
+                resultadoDiv.innerText = "Por favor, ingrese valores válidos y positivos en todos los campos.";
+                resultadoDiv.style.display = 'block';
+                resultadoDiv.style.backgroundColor = '#ffdddd';
+                resultadoDiv.style.borderLeftColor = '#f44336';
+                return;
+            }
+
+            // 3. CONSTANTES Y PARÁMETROS DEL MODELO
+            const tempBaseEstudio = 29.3; 
+            const Q10 = 2.0;
+            const ml_a_kg = 0.000001429;
+
+            // 4. EJECUTAR LOS CÁLCULOS
+            const consumoBasePorPez_ml = 0.4909 * Math.pow(peso, 0.781);
+            const exponenteQ10 = (temperatura - tempBaseEstudio) / 10;
+            const factorAjusteTemp = Math.pow(Q10, exponenteQ10);
+            const consumoAjustadoPorPez_ml = consumoBasePorPez_ml * factorAjusteTemp;
+            const consumoTotal_ml = consumoAjustadoPorPez_ml * cantidad;
+            const consumoTotal_kg = consumoTotal_ml * ml_a_kg;
+
+            // 5. MOSTRAR EL RESULTADO
+            resultadoDiv.innerHTML = `El consumo total de oxígeno estimado es de:<br><strong>${consumoTotal_kg.toFixed(6)} kg/hora</strong>`;
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.style.backgroundColor = '#e9f5ff';
+            resultadoDiv.style.borderLeftColor = '#007bff';
+        }
+    </script>
+
+</body>
+</html>
